@@ -1,5 +1,26 @@
 <?
     class IPSAlarm extends IPSModule {
+
+    public function GetConfigurationForm()
+    {
+        require_once dirname(__DIR__) . '/libs/AWFormStandard.php';
+        return \AWFormStandard202701::render($this->BuildOriginalConfigurationForm(), dirname(__DIR__) . '/library.json', 'ALARM', 'IPSAlarm');
+    }
+
+    /** Explicit UI refresh only; do not apply settings or operate devices. */
+    public function RefreshConfigurationForm(): bool
+    {
+        if (function_exists('IPS_HasChanges') && IPS_HasChanges($this->InstanceID)) {
+            echo 'Es gibt offene Einstellungen. Bitte zuerst Übernehmen.';
+            return false;
+        }
+        if (!method_exists($this, 'ReloadForm')) {
+            echo 'Formularaktualisierung ist in dieser Symcon-Version nicht verfügbar.';
+            return false;
+        }
+        return $this->ReloadForm() !== false;
+    }
+
 		
 		//Wird beim Erstellen vom Modul aufgerufen
         public function Create()
@@ -143,7 +164,7 @@
 		
 		
 		
-		public function GetConfigurationForm()
+		private function BuildOriginalConfigurationForm()
 		{
 			
 			$data = json_decode(file_get_contents(__DIR__ . "/form.json"));
